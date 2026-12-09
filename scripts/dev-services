@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export KAIRO_DEV_STATE="${KAIRO_DEV_STATE:-${XDG_STATE_HOME:-$HOME/.local/state}/kairo/dev}"
+case "${1:-up}" in
+  up)
+    # The directory restricts access on the host. The service UIDs need read access to mounted secrets.
+    install -d -m 700 "$KAIRO_DEV_STATE"
+    (
+      flock -x 9
+      umask 077
+      for key in postgres-password redis-password; do
+        if [[ ! -s "$KAIRO_DEV_STATE/$key" ]]; then
+          openssl rand -hex 32 > "$KAIRO_DEV_STATE/$key.tmp"
+          mv "$KAIRO_DEV_STATE/$key.tmp" "$KAIRO_DEV_STATE/$key"
+        fi
+      done
+      password=$(<"$KAIRO_DEV_STATE/redis-password")
+      digest=$(printf '%s' "$password" | sha256sum | cut -d' ' -f1)
+      printf 'user default on #%s ~* &* +@all\n' "$digest" > "$KAIRO_DEV_STATE/redis.acl.tmp"
+      chmod 444 "$KAIRO_DEV_STATE/redis.acl.tmp" "$KAIRO_DEV_STATE/postgres-password"
+      mv "$KAIRO_DEV_STATE/redis.acl.tmp" "$KAIRO_DEV_STATE/redis.acl"
+    ) 9>"$KAIRO_DEV_STATE/.lock"
+    docker compose -f infra/dev/compose.yaml up --detach --wait
+    ;;
+  down)
+    exec docker compose -f infra/dev/compose.yaml down
+    ;;
+  check) ;;
+  *) echo 'Usage: scripts/dev-services [up|check|down]' >&2; exit 2 ;;
+esac
+compose=(docker compose -f infra/dev/compose.yaml)
+# Use TCP to verify password authentication, then write and read a temporary row.
+"${compose[@]}" exec -T postgres sh -ec 'export PGPASSWORD=$(cat /run/secrets/postgres_password); exec psql -X -q -h 127.0.0.1 -U kairo -d kairo -v ON_ERROR_STOP=1' <<'SQL'
+BEGIN;
+CREATE TEMP TABLE kairo_probe (amount numeric(30,6) NOT NULL);
+INSERT INTO kairo_probe VALUES (10000.000001);
+SELECT 1 / (amount = 10000.000001)::integer AS postgres_ok FROM kairo_probe;
+ROLLBACK;
+SQL
+export REDISCLI_AUTH
+REDISCLI_AUTH=$(<"$KAIRO_DEV_STATE/redis-password")
+response=$("${compose[@]}" exec -T -e REDISCLI_AUTH redis redis-cli --raw PING)
+[[ "$response" == PONG ]]
+echo 'Redis authenticated and returned PONG.'

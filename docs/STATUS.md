@@ -14,3 +14,9 @@
 | A05–A40 · Product features and release | Planned | See the [acceptance criteria](build-package/testing/ACCEPTANCE-CRITERIA.md). |
 
 The current checkout is an Android development baseline. The GitHub Actions workflow builds an x86_64 debug APK for emulator testing. Release signing, provider credentials, public deployment and real-fund operations are separate release steps.
+
+### Local infrastructure
+
+`scripts/dev-services up` starts PostgreSQL 17 and Redis 7.4 in Docker with persistent volumes, loopback ports and local credentials. Authenticated SQL insertion and retrieval at six decimal places and an authenticated Redis ping passed, including after repeating startup. See the [local services guide](../infra/dev/README.md).
+
+The local Solana validator returned healthy and reported version 1.18.26. See the [wallet acceptance procedure](WALLET-BASELINE.md) for test funding, native signing and evidence collection.
