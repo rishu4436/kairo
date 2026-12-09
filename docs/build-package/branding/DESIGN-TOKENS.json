@@ -1,0 +1,91 @@
+{
+  "brand": {
+    "name": "KAIRO",
+    "assistant": "EVE",
+    "tagline": "Make every move count.",
+    "assistantTagline": "Intelligence for every move."
+  },
+  "colors": {
+    "brandPrimary": "#B5A0FF",
+    "brandActionDark": "#B5A0FF",
+    "brandActionLight": "#6544C7",
+    "violet": "#8170DD",
+    "gradientStart": "#D8B8FF",
+    "gradientEnd": "#6543EF",
+    "positiveDark": "#25C997",
+    "positiveLight": "#087F5B",
+    "negativeDark": "#F06475",
+    "negativeLight": "#C92A47",
+    "warningDark": "#F3C16A",
+    "warningLight": "#945400",
+    "dark": {
+      "background": "#0D0D18",
+      "surface": "#151522",
+      "surfaceRaised": "#1E1D30",
+      "line": "#302B44",
+      "text": "#F7F7FC",
+      "muted": "#AAA7C0",
+      "disabled": "#78758C"
+    },
+    "light": {
+      "background": "#F7F7FC",
+      "surface": "#FFFFFF",
+      "surfaceRaised": "#EEEDF7",
+      "line": "#DDDAEA",
+      "text": "#151326",
+      "muted": "#615C78",
+      "disabled": "#827D96"
+    }
+  },
+  "typography": {
+    "brand": "Manrope",
+    "ui": "Manrope",
+    "numeric": "Inter",
+    "sizesSp": {
+      "display": 36,
+      "heading": 26,
+      "title": 20,
+      "body": 15,
+      "label": 13,
+      "caption": 12
+    }
+  },
+  "spacingDp": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64
+  ],
+  "radiusDp": {
+    "small": 8,
+    "control": 12,
+    "card": 16,
+    "sheet": 24,
+    "pill": 999
+  },
+  "layout": {
+    "gutterDp": 20,
+    "minTouchTargetDp": 48,
+    "bottomNavDp": 64,
+    "referenceWidthDp": 390
+  },
+  "motionMs": {
+    "fast": 120,
+    "standard": 220,
+    "sheet": 300,
+    "chart": 350,
+    "eveIdle": 3500
+  },
+  "accessibility": {
+    "textContrastMinimum": 4.5,
+    "respectReducedMotion": true,
+    "supportsFontScaling": true,
+    "semanticFinancialColors": true
+  }
+}
