@@ -22,6 +22,7 @@ const tabs=[['Home','home-outline'],['Markets','stats-chart-outline'],['Trade','
 export default function Kairo() {
   const [loaded]=useFonts(fonts)
   const [mode,setMode]=useState<Mode>('DEMO')
+  const [theme,setTheme]=useState<'dark'|'light'>('dark')
   const [tab,setTab]=useState<Tab>('Home')
   const [selected,setSelected]=useState<Market|null>(null)
   const [eve,setEve]=useState(false)
@@ -50,7 +51,7 @@ export default function Kairo() {
     ])
   }
   if(!loaded)return <View style={{flex:1,alignItems:'center',justifyContent:'center'}}><ActivityIndicator/></View>
-  return <Design theme="dark"><Content mode={mode} switchMode={switchMode} tab={tab} navigate={navigate}
+  return <Design theme={theme}><Content mode={mode} switchMode={switchMode} theme={theme} toggleTheme={()=>setTheme(theme==='dark'?'light':'dark')} tab={tab} navigate={navigate}
     selected={selected} setSelected={setSelected} eve={eve} setEve={setEve} alerts={alerts} setAlerts={setAlerts}
     watch={watch} toggleWatch={id=>setWatch(items=>items.includes(id)?items.filter(item=>item!==id):[...items,id])}
     account={account.data} accountError={account.error?errorText(account.error):undefined} refreshAccount={()=>void account.refetch()}
@@ -60,7 +61,7 @@ export default function Kairo() {
 }
 
 type Live={assets:{mint:string|null;decimals:number;amountBaseUnits:string}[];observedAt:string;network:'mainnet-beta';source:string}
-type Props={mode:Mode;switchMode:()=>void;tab:Tab;navigate:(tab:Tab)=>void;selected:Market|null;setSelected:(market:Market|null)=>void;
+type Props={mode:Mode;switchMode:()=>void;theme:'dark'|'light';toggleTheme:()=>void;tab:Tab;navigate:(tab:Tab)=>void;selected:Market|null;setSelected:(market:Market|null)=>void;
   eve:boolean;setEve:(value:boolean)=>void;alerts:boolean;setAlerts:(value:boolean)=>void;watch:string[];toggleWatch:(id:string)=>void;
   account?:Account;accountError?:string;refreshAccount:()=>void;markets?:ReturnType<typeof useMarkets>['data'];marketError?:string;
   refreshMarkets:()=>void;refreshing:boolean;live?:Live;liveError?:string;wallet:ReturnType<typeof useMobileWallet>;
@@ -80,7 +81,7 @@ function Content(p:Props){
       </View>
     </View>
     <View style={{flex:1}}>
-      {p.eve?<EveAssistant mode={p.mode} contextId={p.mode==='DEMO'?(p.account?p.account.id+'/'+p.account.epoch:null):(p.wallet.account?.address??null)}
+      {p.eve?<EveAssistant mode={p.mode} theme={p.theme} contextId={p.mode==='DEMO'?(p.account?p.account.id+'/'+p.account.epoch:null):(p.wallet.account?.address??null)}
         assetId={p.selected?.id} assetSymbol={p.selected?.symbol} ask={p.ask} onClose={()=>p.setEve(false)}/>:
       p.alerts?<Protection mode={p.mode} scope={p.account?.id??null} asset={p.selected?.id} onBack={()=>p.setAlerts(false)}/>:
       p.selected?<AssetDetail market={p.selected} watched={p.watch.includes(p.selected.id)} onWatch={()=>p.toggleWatch(p.selected!.id)}
@@ -93,6 +94,7 @@ function Content(p:Props){
       p.tab==='Trade'?<Trade mode={p.mode} account={p.account} accountError={p.accountError} refresh={p.refreshAccount} onChooseDemo={p.switchMode}/>:
       p.tab==='Wealth'?<ScrollView contentContainerStyle={{padding:20}}><WealthScreen mode={p.mode} account={p.account} markets={p.markets}/></ScrollView>:
       <ScrollView contentContainerStyle={{padding:20,gap:16}}><PortfolioScreen mode={p.mode} account={p.account} markets={p.markets}/>
+        <Action onPress={p.toggleTheme}>{p.theme==='dark'?'Use light theme':'Use dark theme'}</Action>
         {p.mode==='LIVE'&&<><Action onPress={()=>void p.wallet.connect()}>{p.wallet.account?'Reconnect wallet':'Connect wallet'}</Action>
           <Action onPress={p.openTools}>Wallet signing tools</Action></>}
         {p.mode==='DEMO'&&p.account&&<Action onPress={p.onReset}>Reset Demo account</Action>}
