@@ -2,10 +2,8 @@
   "expo": {
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#0D0D18",
+        "foregroundImage": "./docs/build-package/branding/KAIRO-adaptive-foreground.png"
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
       "package": "com.anonymous.kairo",
@@ -15,9 +13,9 @@
       "reactCompiler": true,
       "typedRoutes": true
     },
-    "icon": "./assets/images/icon.png",
+    "icon": "./docs/build-package/branding/KAIRO-app-icon.png",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./docs/build-package/branding/KAIRO-app-icon.png"
     },
     "name": "Kairo",
     "orientation": "portrait",
@@ -34,10 +32,10 @@
         "expo-splash-screen",
         {
           "android": {
-            "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
+            "image": "./docs/build-package/branding/KAIRO-symbol.png",
+            "imageWidth": 120
           },
-          "backgroundColor": "#208AEF"
+          "backgroundColor": "#0D0D18"
         }
       ],
       "expo-status-bar",
