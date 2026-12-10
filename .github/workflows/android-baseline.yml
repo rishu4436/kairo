@@ -24,6 +24,9 @@ jobs:
       - run: npm test --prefix packages/analytics
       - run: npm test --prefix packages/eve
       - run: npm test --prefix packages/wealth
+      - run: npm ci --prefix apps/api
+      - run: npm run typecheck --prefix apps/api
+      - run: npm test --prefix apps/api
       - run: npx --no-install tsc --noEmit
       - run: npm run lint:check
       - run: npx --no-install expo prebuild --platform android --no-install
