@@ -54,7 +54,7 @@ export default function Kairo() {
     selected={selected} setSelected={setSelected} eve={eve} setEve={setEve} alerts={alerts} setAlerts={setAlerts}
     watch={watch} toggleWatch={id=>setWatch(items=>items.includes(id)?items.filter(item=>item!==id):[...items,id])}
     account={account.data} accountError={account.error?errorText(account.error):undefined} refreshAccount={()=>void account.refetch()}
-    markets={markets.data} refreshMarkets={()=>void markets.refetch()} refreshing={account.isRefetching||markets.isRefetching}
+    markets={markets.data} marketError={markets.error?errorText(markets.error):undefined} refreshMarkets={()=>void markets.refetch()} refreshing={account.isRefetching||markets.isRefetching}
     live={live.data} liveError={live.error?errorText(live.error):undefined} wallet={wallet} ask={ask}
     openTools={()=>router.push('/tools')} onReset={resetDemo}/></Design>
 }
@@ -62,7 +62,7 @@ export default function Kairo() {
 type Live={assets:{mint:string|null;decimals:number;amountBaseUnits:string}[];observedAt:string;network:'mainnet-beta';source:string}
 type Props={mode:Mode;switchMode:()=>void;tab:Tab;navigate:(tab:Tab)=>void;selected:Market|null;setSelected:(market:Market|null)=>void;
   eve:boolean;setEve:(value:boolean)=>void;alerts:boolean;setAlerts:(value:boolean)=>void;watch:string[];toggleWatch:(id:string)=>void;
-  account?:Account;accountError?:string;refreshAccount:()=>void;markets?:ReturnType<typeof useMarkets>['data'];
+  account?:Account;accountError?:string;refreshAccount:()=>void;markets?:ReturnType<typeof useMarkets>['data'];marketError?:string;
   refreshMarkets:()=>void;refreshing:boolean;live?:Live;liveError?:string;wallet:ReturnType<typeof useMobileWallet>;
   ask:(query:EveQuery)=>Promise<EveAnswer>;openTools:()=>void;onReset:()=>void}
 function Content(p:Props){
@@ -87,7 +87,7 @@ function Content(p:Props){
         onBack={()=>p.setSelected(null)} onTrade={()=>p.navigate('Trade')} onEve={()=>p.setEve(true)} canTrade={p.mode==='DEMO'}/>:
       p.tab==='Home'?<Home mode={p.mode} account={p.account} error={p.accountError} live={overview} liveError={p.liveError}
         wallet={{address:p.wallet.account?.address,connect:p.wallet.connect,disconnect:p.wallet.disconnect}}
-        feed={p.markets} watch={p.watch} onWallet={()=>void p.wallet.connect()} onOpen={p.setSelected} onTab={p.navigate}
+        feed={p.markets} watch={p.watch} watchError={p.marketError} onWallet={()=>void p.wallet.connect()} onOpen={p.setSelected} onTab={p.navigate}
         onEve={()=>p.setEve(true)} onActivity={p.openTools} onRefresh={()=>{p.refreshAccount();p.refreshMarkets()}} refreshing={p.refreshing}/>:
       p.tab==='Markets'?<Markets onOpen={p.setSelected} watch={p.watch}/>:
       p.tab==='Trade'?<Trade mode={p.mode} account={p.account} accountError={p.accountError} refresh={p.refreshAccount} onChooseDemo={p.switchMode}/>:
