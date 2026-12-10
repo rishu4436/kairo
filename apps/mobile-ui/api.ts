@@ -1,4 +1,5 @@
-import { requireOptionalNativeModule } from 'expo'
+import * as SecureStore from 'expo-secure-store'
+import { Platform } from 'react-native'
 
 export type Mode = 'DEMO' | 'LIVE'
 export type ThemeName = 'dark' | 'light'
@@ -26,13 +27,7 @@ export type Quote = {
   grossOutputBaseUnits: string; feeBaseUnits: string; impactBaseUnits: string
 }
 export type Receipt = { receiptId: string; status: 'SIMULATED'; type: string; createdAt: string }
-type Secure = {
-  getValueWithKeyAsync(key: string, options: object): Promise<string | null>
-  setValueWithKeyAsync(value: string, key: string, options: object): Promise<void>
-}
-const store = requireOptionalNativeModule<Secure>('ExpoSecureStore')
-export const hasSecureStorage = !!store
-const origin = process.env.EXPO_PUBLIC_API_URL ?? (__DEV__ ? 'http://127.0.0.1:3100' : '')
+const origin = process.env.EXPO_PUBLIC_API_URL ?? (__DEV__ ? Platform.OS === 'android' ? 'http://10.0.2.2:3100' : 'http://127.0.0.1:3100' : '')
 export class ApiError extends Error {
   constructor(message: string, readonly status: number, readonly code: string) { super(message) }
 }
@@ -81,11 +76,11 @@ export function getDemoToken(): Promise<string> {
     session = (async () => {
       const key = 'kairo.demo.guest.v1'
       const keyOptions = { keychainService: 'kairo.demo.' + validatedOrigin().replace(/[^a-zA-Z0-9]/g, '_') }
-      const current = await store?.getValueWithKeyAsync(key, keyOptions)
+      const current = await SecureStore.getItemAsync(key, keyOptions)
       if (current) return current
       const {token} = await api<{token: string}>('/demo/guest', {body: {}})
       if (!token) throw new Error('Demo session could not be created.')
-      await store?.setValueWithKeyAsync(token, key, keyOptions)
+      await SecureStore.setItemAsync(key, token, keyOptions)
       return token
     })().catch((error: unknown) => { session = undefined; throw error })
   }
