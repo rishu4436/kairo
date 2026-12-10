@@ -1,5 +1,5 @@
 import React, {useState} from 'react'
-import {ActivityIndicator, Pressable, ScrollView, View} from 'react-native'
+import {ActivityIndicator, Alert, Pressable, ScrollView, View} from 'react-native'
 import {useFonts} from 'expo-font'
 import {useRouter} from 'expo-router'
 import {useMobileWallet} from '@wallet-ui/react-native-kit'
@@ -37,6 +37,18 @@ export default function Kairo() {
   function switchMode(){setMode(mode==='DEMO'?'LIVE':'DEMO');setSelected(null);setEve(false);setAlerts(false)}
   function navigate(next:Tab){setTab(next);setSelected(null);setAlerts(false)}
   async function ask(query:EveQuery){return api<EveAnswer>('/eve/query',{body:query,...(mode==='DEMO'?{token:await getDemoToken()}:{})})}
+  function resetDemo(){
+    if(mode!=='DEMO'||!account.data)return
+    const epoch=account.data.epoch
+    Alert.alert('Reset Demo account?','Your virtual balances and Demo trade history will start over. This does not affect your wallet.',[
+      {text:'Cancel',style:'cancel'},
+      {text:'Reset Demo',style:'destructive',onPress:()=>{
+        void demo('reset',{mode:'DEMO',expectedEpoch:epoch,idempotencyKey:'reset-'+epoch+'-'+Date.now()})
+          .then(()=>{void account.refetch()})
+          .catch(error=>Alert.alert('Reset failed',errorText(error)))
+      }},
+    ])
+  }
   if(!loaded)return <View style={{flex:1,alignItems:'center',justifyContent:'center'}}><ActivityIndicator/></View>
   return <Design theme="dark"><Content mode={mode} switchMode={switchMode} tab={tab} navigate={navigate}
     selected={selected} setSelected={setSelected} eve={eve} setEve={setEve} alerts={alerts} setAlerts={setAlerts}
@@ -44,7 +56,7 @@ export default function Kairo() {
     account={account.data} accountError={account.error?errorText(account.error):undefined} refreshAccount={()=>void account.refetch()}
     markets={markets.data} refreshMarkets={()=>void markets.refetch()} refreshing={account.isRefetching||markets.isRefetching}
     live={live.data} liveError={live.error?errorText(live.error):undefined} wallet={wallet} ask={ask}
-    openTools={()=>router.push('/tools')}/></Design>
+    openTools={()=>router.push('/tools')} onReset={resetDemo}/></Design>
 }
 
 type Live={assets:{mint:string|null;decimals:number;amountBaseUnits:string}[];observedAt:string;network:'mainnet-beta';source:string}
@@ -52,7 +64,7 @@ type Props={mode:Mode;switchMode:()=>void;tab:Tab;navigate:(tab:Tab)=>void;selec
   eve:boolean;setEve:(value:boolean)=>void;alerts:boolean;setAlerts:(value:boolean)=>void;watch:string[];toggleWatch:(id:string)=>void;
   account?:Account;accountError?:string;refreshAccount:()=>void;markets?:ReturnType<typeof useMarkets>['data'];
   refreshMarkets:()=>void;refreshing:boolean;live?:Live;liveError?:string;wallet:ReturnType<typeof useMobileWallet>;
-  ask:(query:EveQuery)=>Promise<EveAnswer>;openTools:()=>void}
+  ask:(query:EveQuery)=>Promise<EveAnswer>;openTools:()=>void;onReset:()=>void}
 function Content(p:Props){
   const c=useColors()
   const overview=p.live?{balances:p.live.assets.map(a=>({mint:a.mint??'So11111111111111111111111111111111111111112',decimals:a.decimals,amountBaseUnits:a.amountBaseUnits})),
@@ -68,7 +80,7 @@ function Content(p:Props){
       </View>
     </View>
     <View style={{flex:1}}>
-      {p.eve?<EveAssistant mode={p.mode} contextId={p.mode==='DEMO'?p.account?.id??null:p.wallet.account?.address??null}
+      {p.eve?<EveAssistant mode={p.mode} contextId={p.mode==='DEMO'?(p.account?p.account.id+'/'+p.account.epoch:null):(p.wallet.account?.address??null)}
         assetId={p.selected?.id} assetSymbol={p.selected?.symbol} ask={p.ask} onClose={()=>p.setEve(false)}/>:
       p.alerts?<Protection mode={p.mode} scope={p.account?.id??null} asset={p.selected?.id} onBack={()=>p.setAlerts(false)}/>:
       p.selected?<AssetDetail market={p.selected} watched={p.watch.includes(p.selected.id)} onWatch={()=>p.toggleWatch(p.selected!.id)}
@@ -83,6 +95,7 @@ function Content(p:Props){
       <ScrollView contentContainerStyle={{padding:20,gap:16}}><PortfolioScreen mode={p.mode} account={p.account} markets={p.markets}/>
         {p.mode==='LIVE'&&<><Action onPress={()=>void p.wallet.connect()}>{p.wallet.account?'Reconnect wallet':'Connect wallet'}</Action>
           <Action onPress={p.openTools}>Wallet signing tools</Action></>}
+        {p.mode==='DEMO'&&p.account&&<Action onPress={p.onReset}>Reset Demo account</Action>}
         {p.mode==='DEMO'&&p.accountError&&<Status message={p.accountError} retry={p.refreshAccount}/>}</ScrollView>}
     </View>
     {!p.eve&&!p.alerts&&<View style={{flexDirection:'row',borderTopWidth:1,borderTopColor:c.line,backgroundColor:c.surface}}>
