@@ -44,5 +44,6 @@ The Demo ledger tests need the local PostgreSQL service. `scripts/dev-services c
 - [Build package](docs/build-package/MASTER-BUILD-PROMPT.md)
 - [Acceptance criteria](docs/build-package/testing/ACCEPTANCE-CRITERIA.md)
 - [Wallet testing procedure](docs/WALLET-BASELINE.md)
+- [Cloud workspace startup](docs/CLOUD-STARTUP.md)
 
 Real fund execution requires separate provider validation, transaction checks, device proof and explicit approval. The wallet tools currently expose connection and signing checks without transaction broadcast.
