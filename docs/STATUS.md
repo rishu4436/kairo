@@ -13,8 +13,8 @@
 | A03 · Wallet interaction | Pending | Requires actual authorization, rejection, reconnection, message signing and transaction signing. |
 | A04 · Seeker hardware | Pending | Requires a physical Seeker to verify device-specific capabilities. |
 | A05 · KAIRO shell | Source integrated, device pending | Five tabs and Demo/Live switching are in `src/app/index.tsx`; `npx tsc --noEmit` and `npx expo export --platform android` passed. |
-| A06, A32 · Demo ledger | Partial | 10 PostgreSQL integration tests passed. API `/v1/demo/guest` seeded 10,000 virtual USDC. Full device flow and other asset classes remain pending. |
-| A08, A10 · CoinGecko API | Partial | API typecheck and health/ready passed; markets returned `MISSING_CREDENTIAL` as designed. An authenticated key and provider proof are pending. |
+| A06, A32 · Demo ledger | Partial | 10 PostgreSQL integration tests passed. API `/v1/demo/guest` seeded 10,000 virtual USDC. On 10 December, an isolated guest completed a simulated 1 USDC→SOL quote and fill using fresh CoinGecko reference prices; the account ended with 9,999 virtual USDC and 16,725,593 SOL base units. Full device flow and other asset classes remain pending. |
+| A08, A10 · CoinGecko API | Partial | On 10 December, the cloud secret binding was ready and the real API returned HTTP 200 for `/v1/markets?ids=solana,usd-coin` with fresh CoinGecko observations, and HTTP 200 for `/v1/markets/solana/candles?days=7` with 42 bars. The general market page returned 30 assets with stale coverage because at least one source observation exceeded the freshness threshold. Pools, provider wallet coverage, plan limits and adverse response tests remain pending. No credential value was recorded. |
 | A13, A33 · Analytics | Partial | 13 indicator, backtest and performance tests passed. API and mobile integration still need end-to-end evidence. |
 | A14, A22 · Wealth | Partial | Five valuation, receipt, exit and scenario tests passed. Provider-linked opportunities and device flow remain pending. |
 | A25, A26 · EVE | Partial | Nine deterministic answer and draft tests passed; EVE mobile screen bundles. Native interaction and voice are pending. |
