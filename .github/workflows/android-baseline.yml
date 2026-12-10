@@ -1,4 +1,4 @@
-name: Android baseline
+name: Kairo Android
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
@@ -20,6 +20,10 @@ jobs:
             21
       - uses: android-actions/setup-android@v3
       - run: npm ci
+      - run: npm ci --prefix packages/analytics
+      - run: npm test --prefix packages/analytics
+      - run: npm test --prefix packages/eve
+      - run: npm test --prefix packages/wealth
       - run: npx --no-install tsc --noEmit
       - run: npm run lint:check
       - run: npx --no-install expo prebuild --platform android --no-install
@@ -27,6 +31,6 @@ jobs:
         working-directory: android
       - uses: actions/upload-artifact@v4
         with:
-          name: wallet-baseline-x86_64-debug
+          name: kairo-x86_64-debug
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error

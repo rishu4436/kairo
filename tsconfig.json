@@ -8,5 +8,5 @@
     },
     "strict": true
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "apps/mobile-ui/**/*.ts", "apps/mobile-ui/**/*.tsx", "apps/wealth-ui/**/*.tsx", "apps/eve-ui/**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }
