@@ -8,8 +8,8 @@
 | A01 · Dependency installation | Passed | npm installed 1,040 packages. The lockfile pins the resolved versions. |
 | A01 · Static checks | Passed | `npx tsc --noEmit` and `npm run lint:check` exited successfully. |
 | A01 · Prebuild and bundle | Passed | Expo generated the Android project and Metro exported the Android Hermes bundle. |
-| A01 · Native baseline build | Passed locally | `android/app/build/outputs/apk/debug/app-debug.apk` was a verified v2-signed debug APK built from the official baseline. A new build with KAIRO screens is pending. |
-| A02 · Native installation and launch | Pending | The five KAIRO tabs bundle for Android; installation and navigation on a booted device remain unverified. |
+| A01 · Native baseline build | Passed locally | The official baseline built before feature integration; see commit `f622031` and the local build log `/tmp/kairo-build-dec10.log`. |
+| A02 · Native installation and launch | Pending | The x86_64 debug APK now builds and has an APK v2 signature. It is an Expo development client without an embedded JavaScript bundle, so installation and navigation with Metro on a booted device remain unverified. |
 | A03 · Wallet interaction | Pending | Requires actual authorization, rejection, reconnection, message signing and transaction signing. |
 | A04 · Seeker hardware | Pending | Requires a physical Seeker to verify device-specific capabilities. |
 | A05 · KAIRO shell | Source integrated, device pending | Five tabs and Demo/Live switching are in `src/app/index.tsx`; `npx tsc --noEmit` and `npx expo export --platform android` passed. |
@@ -21,7 +21,7 @@
 | A27 · Price alerts | Partial | Storage and worker tests passed. Real delivery and deep links are pending. |
 | A07, A09, A11–A12, A15–A24, A28–A31, A34–A40 | Pending | See the [acceptance criteria](build-package/testing/ACCEPTANCE-CRITERIA.md). |
 
-The current checkout has an integrated but unverified native UI. The existing APK predates that integration. Release signing, provider credentials, public deployment and real-fund operations remain separate release steps. No Live execution is enabled.
+The current checkout has an integrated but device-unverified native UI. The x86_64 development APK at `android/app/build/outputs/apk/debug/app-debug.apk` was built with `./gradlew --offline --init-script /tmp/kairo-from-source.gradle :app:assembleDebug -PreactNativeArchitectures=x86_64` after resolving AndroidX online. Its SHA-256 is `2e2629dca1d40a5e657de3e97ce827efb217415157fa8b5e674cd714af2a5c7f`; its size is 109,942,579 bytes. Local build log: `/tmp/kairo-build-x86.log`. The source build override is needed only because this cloud proxy blocks React Native's prebuilt Maven artifact. Release signing, provider credentials, public deployment and real-fund operations remain separate release steps. No Live execution is enabled.
 
 ### Local infrastructure
 
