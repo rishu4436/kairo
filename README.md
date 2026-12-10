@@ -1,63 +1,48 @@
-# kairo
+# KAIRO
 
-This is an [Expo](https://expo.dev) development-client app template for Solana Mobile wallets. It uses
-[@solana/kit](https://www.solanakit.com/) and [@wallet-ui/react-native-kit](https://wallet-ui.dev/) to connect to a
-mobile wallet, read account state, and run example wallet actions.
+KAIRO is a native Android Solana app under development. It has five tabs: Home, Markets, Trade, Wealth and Portfolio. Demo and Live are the two public modes. EVE is an assistant panel, not a tab.
 
-## Technologies
+The official Solana Mobile wallet template is preserved in the initial commit. Current source includes a PostgreSQL Demo spot ledger, backend-only CoinGecko prices and candles, read-only Live wallet balances, price alerts, deterministic EVE answers, analytics and Wealth calculations. Live trading and real-fund broadcasts are disabled. See [development status](docs/STATUS.md) for evidence and unfinished acceptance checks.
 
-- [@solana/kit](https://www.solanakit.com/)
-- [@wallet-ui/react-native-kit](https://wallet-ui.dev/)
-- [Expo](https://expo.dev)
-- [HeroUI Native](https://heroui.com/docs/native)
-- [Uniwind](https://uniwind.dev/) (Tailwind CSS for React Native)
+## Local development
 
-## Included wallet flows
+Use Node 24, Docker, JDK 21 and an Android SDK. The Android app requires a development client; Expo Go cannot load its native wallet modules.
 
-- Connect and disconnect a mobile wallet.
-- Read the connected account balance and recent activity for the selected cluster.
-- Show the connected wallet's primary `.skr` domain and a "Seeker verified" badge when it holds a Seeker Genesis Token.
-- Sign a message with the connected account.
-- Sign a memo transaction.
-- Sign a Solana Sign-In payload.
-- Sign and submit a memo transaction after checking the connected account can pay the transaction fee.
+```bash
+npm ci
+npm ci --prefix packages/analytics
+npm ci --prefix apps/api
+scripts/dev-services up
+npm start --prefix apps/api
+```
 
-## Get started
+The API listens on `127.0.0.1:3100` locally. In another terminal, run `npx expo start --dev-client --port 19000`, then build and install with `npm run android`. The emulator uses `http://10.0.2.2:3100` as its development API address. For a physical device or distributable build, configure `EXPO_PUBLIC_API_URL` with an HTTPS API origin before bundling.
 
-1. Install dependencies.
+Set `COINGECKO_PRO_API_KEY` only in server or cloud secret settings. It is never an `EXPO_PUBLIC_` variable. `SOLANA_RPC_URL` is a server-side HTTPS mainnet RPC endpoint for read-only Live balances. The API reports missing provider configuration instead of inventing market or wallet data. See [.env.example](.env.example) for variable names; do not commit values.
 
-   ```bash
-   npm install
-   ```
+The alert worker is optional for local price notifications. Install its dependencies with `npm ci --prefix apps/worker`, then run `npm start --prefix apps/worker` while the API and data services are running.
 
-2. Build and run the Android development client.
+## Checks
 
-   ```bash
-   npm run android
-   ```
+```bash
+npx tsc --noEmit
+npm run lint:check
+npm test --prefix packages/analytics
+npm test --prefix packages/eve
+npm test --prefix packages/wealth
+npm run typecheck --prefix apps/api
+npm test --prefix apps/api
+npm test --prefix packages/demo-engine
+npm test --prefix apps/worker
+```
 
-This template depends on native modules and `expo-dev-client`, so use a development build instead of Expo Go.
+The Demo ledger tests need the local PostgreSQL service. `scripts/dev-services check` verifies PostgreSQL and Redis after startup. Android wallet connect, sign, cancel, reconnect and Seeker checks require a compatible device or wallet emulator; source checks do not establish those results.
 
-You can start developing by editing the files inside the `src` directory. Expo Router routes live in `src/app`, and
-feature code lives in `src/features`.
+## Source and scope
 
-## Wallet and network notes
+- [Template provenance](docs/PROVENANCE.md)
+- [Build package](docs/build-package/MASTER-BUILD-PROMPT.md)
+- [Acceptance criteria](docs/build-package/testing/ACCEPTANCE-CRITERIA.md)
+- [Wallet testing procedure](docs/WALLET-BASELINE.md)
 
-- Devnet and Testnet have default RPC URLs. Localhost and Mainnet are disabled until you add an RPC URL in
-  Settings > Cluster.
-- The `.skr` domain and Seeker Genesis Token lookups always read from mainnet through the public
-  `https://api.mainnet-beta.solana.com` RPC, whichever cluster is selected.
-- The app asks the selected mobile wallet to approve connection, message signing, sign-in, transaction signing, and
-  transaction submission requests.
-- The sign-and-send demo creates a Memo Program transaction with the text entered in the app. It checks the wallet
-  balance for the estimated fee before submitting.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Solana documentation](https://solana.com/docs): Learn how to build on Solana.
-- [Solana Kit documentation](https://www.solanakit.com/): Learn how to use the JavaScript SDK for Solana.
-- [Uniwind documentation](https://uniwind.dev/): Learn how to style your app with Tailwind CSS.
-- [Wallet UI documentation](https://wallet-ui.dev/): Learn how to build wallet-enabled Solana apps on web and mobile.
+Real fund execution requires separate provider validation, transaction checks, device proof and explicit approval. The wallet tools currently expose connection and signing checks without transaction broadcast.

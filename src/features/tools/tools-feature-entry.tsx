@@ -19,11 +19,11 @@ type ToolItem = {
 
 const toolItems = [
   {
-    description: 'Run the example wallet requests for signing in, signing messages, and sending transactions.',
+    description: 'Connect a wallet and test sign-in, message signing, and transaction signing without broadcast.',
     href: '/tools/wallet-actions',
     icon: 'wallet-outline',
     id: 'wallet-actions',
-    summary: 'Wallet examples for signing in, signing messages, and sending transactions.',
+    summary: 'Wallet connection and signing checks without transaction broadcast.',
     title: 'Wallet actions',
   },
 ] as const satisfies readonly ToolItem[]
