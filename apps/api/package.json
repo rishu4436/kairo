@@ -1,0 +1,29 @@
+{
+  "name": "@kairo/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.10"
+  },
+  "scripts": {
+    "start": "node --use-env-proxy src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@fastify/rate-limit": "10.3.0",
+    "@fastify/swagger": "9.9.6",
+    "@kairo/analytics": "file:../../packages/analytics",
+    "@kairo/demo-engine": "file:../../packages/demo-engine",
+    "fastify": "5.12.8",
+    "ioredis": "5.11.1",
+    "lossless-json": "4.3.4",
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@kairo/wealth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "scripts": {"test": "node --test test/*.test.mjs"},
+  "dependencies": {"decimal.js": "10.6.0"}
+}

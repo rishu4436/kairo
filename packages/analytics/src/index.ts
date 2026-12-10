@@ -1,0 +1,7 @@
+export { AnalyticsInputError, MAX_BARS } from './history.ts'
+export type { Candle, Coverage, History } from './history.ts'
+export { calculateIndicators } from './indicators.ts'
+export { runBacktest } from './backtest.ts'
+export type { BacktestConfig, EquityPoint, ModelTrade } from './backtest.ts'
+export { compareSeries, portfolioPerformance } from './performance.ts'
+export type { FlowSnapshot } from './performance.ts'
