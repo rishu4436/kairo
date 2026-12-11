@@ -3,17 +3,17 @@ import { createReadStream, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const apk = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../android/app/build/outputs/apk/debug/app-debug.apk');
+const apk = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../android/app/build/outputs/apk/release/app-release.apk');
 const port = Number(process.env.PORT || 3000);
 
 http.createServer((req, res) => {
   if (req.url === '/') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><title>KAIRO APK</title><h1>KAIRO development APK</h1><p>Android debug build · 105 MB · requires the KAIRO development server.</p><a href="/KAIRO-dev-debug.apk" download>Download APK</a>');
+    res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><title>KAIRO APK</title><h1>KAIRO phone preview</h1><p>Android ARM64 preview build · 47 MB. Data features require a configured API.</p><a href="/KAIRO-phone-preview.apk" download>Download APK</a>');
     return;
   }
 
-  if (req.url !== '/KAIRO-dev-debug.apk' || !['GET', 'HEAD'].includes(req.method)) {
+  if (req.url !== '/KAIRO-phone-preview.apk' || !['GET', 'HEAD'].includes(req.method)) {
     res.writeHead(404).end();
     return;
   }
@@ -36,7 +36,7 @@ http.createServer((req, res) => {
 
   res.writeHead(status, {
     'Content-Type': 'application/vnd.android.package-archive',
-    'Content-Disposition': 'attachment; filename="KAIRO-dev-debug.apk"',
+    'Content-Disposition': 'attachment; filename="KAIRO-phone-preview.apk"',
     'Content-Length': end - start + 1,
     'Accept-Ranges': 'bytes',
     'Cache-Control': 'no-store',
