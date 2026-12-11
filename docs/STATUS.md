@@ -1,5 +1,13 @@
 # KAIRO development status
 
+## 11 December 2026 · Phone preview and API deployment preparation
+
+The ARM64 APK with bundled JavaScript and an APK v2 signature is available from the [GitHub preview release](https://github.com/rishu4436/kairo/releases/tag/v0.0.0-preview.1). Its SHA-256 is `d8e12525023a85f44ce152f3595450b90084de3c967b00c8182c16465a2fe25a`. The owner reported successful installation and visible UI on an Android phone. Wallet authorization and individual feature flows have not yet been verified on that device. The APK uses a development signing key and has no `EXPO_PUBLIC_API_URL`, so server-backed features cannot load on the phone.
+
+For API deployment, `Dockerfile.api` and `render.yaml` package the existing backend for Render. The container built locally. With local PostgreSQL 17 and Redis 7.4, `/v1/ready` returned HTTP 200, CoinGecko returned fresh SOL and USDC markets, and a Demo guest completed a simulated quote and fill. The 7 API tests, 10 Demo ledger tests, and API typecheck also passed. [Render setup](RENDER-DEPLOY.md) is prepared, but no Render service, database, or cache has been provisioned or verified. Render account access and private service URLs are needed before the phone can use the API. `SOLANA_RPC_URL` is still absent, blocking read-only Live balances.
+
+The native Android home widget is not in this APK. Widget implementation was paused at the owner's request to prioritize the API.
+
 ## 10 December 2026 · Integration in progress
 
 | Acceptance | State | Local evidence |

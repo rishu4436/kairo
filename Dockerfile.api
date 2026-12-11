@@ -1,0 +1,31 @@
+FROM node:24-bookworm-slim AS build
+
+WORKDIR /workspace
+COPY packages/analytics/package*.json packages/analytics/tsconfig.json packages/analytics/
+COPY packages/analytics/src packages/analytics/src
+RUN --mount=type=secret,id=proxy_ca,target=/tmp/proxy-ca.crt \
+    if [ -f /tmp/proxy-ca.crt ]; then export NODE_EXTRA_CA_CERTS=/tmp/proxy-ca.crt; fi; \
+    npm ci --prefix packages/analytics && npm run build --prefix packages/analytics
+
+COPY packages/demo-engine/package*.json packages/demo-engine/
+COPY packages/demo-engine/src packages/demo-engine/src
+COPY apps/api/package*.json apps/api/
+RUN --mount=type=secret,id=proxy_ca,target=/tmp/proxy-ca.crt \
+    if [ -f /tmp/proxy-ca.crt ]; then export NODE_EXTRA_CA_CERTS=/tmp/proxy-ca.crt; fi; \
+    npm ci --prefix apps/api --omit=dev
+
+COPY apps/api/src apps/api/src
+COPY packages/eve/index.mjs packages/eve/index.mjs
+COPY packages/protection/*.mjs packages/protection/
+COPY packages/protection/schema.sql packages/protection/schema.sql
+COPY packages/solana-read/*.mjs packages/solana-read/
+
+FROM node:24-bookworm-slim
+ENV NODE_ENV=production HOST=0.0.0.0
+WORKDIR /workspace
+COPY --chown=node:node --from=build /workspace/apps/api apps/api
+COPY --chown=node:node --from=build /workspace/packages packages
+USER node
+WORKDIR /workspace/apps/api
+EXPOSE 10000
+CMD ["node", "--use-env-proxy", "src/server.ts"]

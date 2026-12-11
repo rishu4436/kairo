@@ -1,0 +1,10 @@
+.git
+**/node_modules
+android
+downloads
+.expo
+.env*
+docs
+assets
+src
+*.log

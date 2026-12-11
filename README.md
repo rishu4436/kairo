@@ -20,6 +20,8 @@ The API listens on `127.0.0.1:3100` locally. In another terminal, run `npx expo 
 
 Set `COINGECKO_PRO_API_KEY` only in server or cloud secret settings. It is never an `EXPO_PUBLIC_` variable. `SOLANA_RPC_URL` is a server-side HTTPS mainnet RPC endpoint for read-only Live balances. The API reports missing provider configuration instead of inventing market or wallet data. See [.env.example](.env.example) for variable names; do not commit values.
 
+For a phone-accessible API, use the tested [Render container and deployment guide](docs/RENDER-DEPLOY.md). The current ARM64 phone preview has no API URL embedded; a new APK must be built with the deployed HTTPS origin before Markets, Demo, or EVE can reach the backend.
+
 The alert worker is optional for local price notifications. Install its dependencies with `npm ci --prefix apps/worker`, then run `npm start --prefix apps/worker` while the API and data services are running.
 
 ## Checks
